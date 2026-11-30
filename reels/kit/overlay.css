@@ -1,0 +1,64 @@
+/* Solo Stack reel kit: on-screen text. 1080 x 1920.
+   Instagram safe zones: keep text out of the top 250 px, the bottom 340 px,
+   and the right-hand 130 px in the lower half (like / comment buttons). */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: #E9E2D2; }
+canvas { position: absolute; inset: 0; }
+:root { --paper: #F2EFE6; --ink: #141414; --lime: #D4FF3A; --muted: #6B675E; --card: #FFFFFF; --coral: #FF8A6B; }
+.ui { position: absolute; inset: 0; pointer-events: none; color: var(--ink); font-family: "Bricolage Grotesque", sans-serif; }
+.ui > * { position: absolute; opacity: 0; will-change: transform, opacity; }
+.mono { font-family: "JetBrains Mono", monospace; font-weight: 700; letter-spacing: .06em; }
+
+/* series tag, top-left, just under the safe line */
+.tag { left: 70px; top: 262px; font: 700 26px/1 "JetBrains Mono", monospace; letter-spacing: .1em; background: var(--ink); color: var(--paper); padding: 10px 16px; }
+.tag b { color: var(--lime); font-weight: 700; }
+
+/* HOOK: big stacked title, each line on its own block */
+.hook { left: 70px; top: 318px; width: 900px; transform-origin: 0 0; }
+.hook span { display: inline-block; font: 800 92px/1 "Bricolage Grotesque"; letter-spacing: -.035em; background: var(--paper); padding: 4px 18px 14px; margin-bottom: 10px; box-shadow: 10px 10px 0 var(--ink); border: 5px solid var(--ink); }
+.hook span.hl { background: var(--lime); }
+
+/* REPO CARD: name, then chips */
+.repo { left: 70px; top: 322px; width: 880px; background: var(--ink); color: var(--paper); padding: 30px 36px 34px; box-shadow: 12px 12px 0 var(--lime); transform-origin: 0 0; }
+.repo .kicker { font: 700 26px/1 "JetBrains Mono", monospace; letter-spacing: .1em; color: var(--lime); }
+.repo .name { font: 800 112px/1 "Bricolage Grotesque"; letter-spacing: -.035em; margin-top: 12px; }
+.repo .chips { display: flex; gap: 14px; margin-top: 22px; flex-wrap: wrap; }
+.chip { display: inline-block; font: 700 30px/1 "JetBrains Mono", monospace; letter-spacing: .04em; padding: 13px 18px 12px; border: 4px solid var(--ink); background: var(--card); color: var(--ink); white-space: nowrap; }
+.chip.lime { background: var(--lime); }
+.chip.dark { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.repo .chip { border-color: var(--paper); background: transparent; color: var(--paper); }
+.repo .chip.lime { background: var(--lime); color: var(--ink); border-color: var(--lime); }
+
+/* FEATURE CARDS: up to three, stacked */
+.feat { left: 70px; width: 760px; height: 104px; background: var(--card); border: 5px solid var(--ink); box-shadow: 8px 8px 0 var(--ink); display: flex; align-items: center; gap: 22px; padding: 0 26px; transform-origin: 0 50%; }
+.feat.f1 { top: 322px; } .feat.f2 { top: 440px; } .feat.f3 { top: 558px; }
+.feat .n { flex: none; width: 58px; height: 58px; background: var(--lime); border: 4px solid var(--ink); display: grid; place-items: center; font: 700 30px/1 "JetBrains Mono", monospace; }
+.feat .t { font: 800 54px/1 "Bricolage Grotesque"; letter-spacing: -.025em; white-space: nowrap; }
+
+/* small row of chips to the right of the host's head */
+.row { right: 70px; display: flex; gap: 12px; justify-content: flex-end; }
+.row.r1 { top: 688px; } .row.r2 { top: 756px; }
+.row .chip { opacity: 0; font-size: 29px; padding: 11px 13px 10px; }
+
+/* THE CATCH: warning-tape card */
+.catch { left: 70px; top: 322px; width: 860px; background: var(--paper); border: 5px solid var(--ink); box-shadow: 10px 10px 0 var(--ink); transform-origin: 0 0; }
+.catch::before, .catch::after { content: ""; display: block; height: 26px; background: repeating-linear-gradient(-45deg, var(--ink) 0 22px, #FFC93C 22px 44px); }
+.catch .in { padding: 16px 30px 20px; }
+.catch .title { font: 800 84px/1 "Bricolage Grotesque"; letter-spacing: -.03em; }
+.catch ul { list-style: none; margin-top: 12px; }
+.catch li { font: 700 43px/1.1 "JetBrains Mono", monospace; letter-spacing: 0; padding: 9px 0 9px 50px; position: relative; opacity: 0; }
+.catch li::before { content: "!"; position: absolute; left: 0; top: 8px; width: 36px; height: 36px; background: var(--coral); border: 3px solid var(--ink); display: grid; place-items: center; font-size: 22px; }
+
+/* END CARD */
+.end { left: 70px; top: 322px; width: 880px; transform-origin: 0 0; }
+.end .l1 { font: 800 78px/1 "Bricolage Grotesque"; letter-spacing: -.03em; background: var(--paper); border: 5px solid var(--ink); display: inline-block; padding: 4px 20px 14px; box-shadow: 10px 10px 0 var(--ink); }
+.end .l2 { font: 800 124px/1 "Bricolage Grotesque"; letter-spacing: -.035em; background: var(--lime); border: 6px solid var(--ink); display: inline-block; padding: 0 26px 18px; margin-top: 16px; box-shadow: 12px 12px 0 var(--ink); }
+.end .l3 { font: 700 30px/1 "JetBrains Mono", monospace; background: var(--ink); color: var(--paper); display: inline-block; padding: 14px 18px; margin-top: 22px; white-space: nowrap; }
+.end .l3 b { color: var(--lime); }
+
+/* CAPTIONS: word-synced, lower middle */
+.cap { left: 90px; width: 810px; top: 1392px; text-align: center; }
+.cap .pill { display: inline-block; background: var(--ink); color: var(--paper); font: 800 64px/1.08 "Bricolage Grotesque"; letter-spacing: -.02em; padding: 16px 28px 24px; box-shadow: 9px 9px 0 var(--lime); max-width: 810px; }
+.cap .w { opacity: .5; }
+.cap .w.said { opacity: 1; }
+.cap .w.now { opacity: 1; color: var(--lime); }

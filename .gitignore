@@ -1,0 +1,43 @@
+# Secrets: never commit any env file, in any folder
+.env
+.env.*
+*.env
+!.env.example
+.dev.vars
+
+# Python / Node
+__pycache__/
+*.pyc
+.venv/
+venv/
+.venv-voice/
+node_modules/
+.wrangler/
+
+# Generated media (re-create with python solo.py demo / render / reel)
+posts/*/slide-*.png
+posts/*/slide-*.jpg
+posts/*/*.pdf
+lead-magnets/*/*.pdf
+lead-magnets/*/preview-*.png
+reels/*/frames/
+reels/*/stills/
+reels/*/*.mp4
+reels/*/*.png
+reels/*/voice.wav
+reels/*/voice.mp3
+reels/kit2/sfx/
+*.wav
+*.mp3
+*.mp4
+**/render.log
+
+# Generated site (python solo.py site)
+site/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+signup/kits.generated.json

@@ -1,0 +1,31 @@
+name = "solo-stack-comment-bot"
+main = "src/index.js"
+compatibility_date = "2026-10-01"
+# No public URL: the bot runs on its cron triggers only. Check it with `npx wrangler tail`,
+# or set workers_dev = true to get GET /health.
+workers_dev = false
+
+# Every 5 minutes: read new comments, send DMs + public replies, publish a reel once Instagram has processed it.
+# 17:00 UTC daily: start the next reel from reels.json (must match REEL_CRON in src/index.js).
+[triggers]
+crons = ["*/5 * * * *", "0 17 * * *"]
+
+# Dedupe markers, the refreshed token and the /health status live here.
+# Create it with:  npx wrangler kv namespace create STATE   and paste the printed id below.
+[[kv_namespaces]]
+binding = "STATE"
+id = "PASTE_KV_NAMESPACE_ID_HERE"
+
+[vars]
+# Your Instagram user id (the MCP's ig_account tool shows it).
+IG_USER_ID = "PASTE_INSTAGRAM_USER_ID_HERE"
+# Keep "true" until the logs look right, then set "false" and redeploy.
+DRY_RUN = "true"
+# First day a reel may go out (YYYY-MM-DD, UTC). Empty = the daily reel is off.
+REELS_START = ""
+# Optional keep-alive for a free Supabase project used by signup/ (leave empty to skip).
+SUPABASE_URL = ""
+SUPABASE_KEY = ""
+
+# The token is a secret, never put it in this file:
+#   npx wrangler secret put IG_TOKEN

@@ -1,0 +1,10 @@
+# Core: render carousels, build the site, Instagram MCP server, Claude writer
+playwright>=1.45
+pillow>=10.0
+httpx>=0.27
+mcp>=1.2
+anthropic>=0.60
+# Reels: frame rendering, ffmpeg binary, synthesised music/sfx, voiceover
+imageio-ffmpeg>=0.5
+numpy>=1.26
+edge-tts>=6.1

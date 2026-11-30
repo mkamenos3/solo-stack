@@ -1,0 +1,23 @@
+{
+  "_note": "One entry per free lead magnet. engine/build_site.py turns this into site/<slug>.html (email sign-up), site/get/<slug>-<token>.html (the download page the confirm email leads to) and site/files/<token>/. Pick your own random token per kit: it keeps the download URL unguessable.",
+  "privacy_contact": null,
+  "kits": [
+    {
+      "slug": "guide",
+      "keyword": "GUIDE",
+      "name": "Follow-up Guide",
+      "kicker": "3 steps · 2 prompts · no coding",
+      "title": "The [Follow-up Guide]",
+      "sub": "A simple system that writes your client follow-ups for you, with the exact prompts and a checklist.",
+      "facts": ["4 pages", "example kit", "free"],
+      "inside": [
+        ["Step 1", "Collect the context", "one note per client, three fields"],
+        ["Step 2", "Draft with Claude", "the copy-paste prompt"],
+        ["Step 3", "Check and send", "a 30-second review checklist"]
+      ],
+      "folder": "lead-magnets/starter-guide",
+      "files": ["Acme-Follow-up-Guide.pdf"],
+      "token": "change-me-x7k2p9"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "default": [
+    {
+      "keyword": "GUIDE",
+      "public_reply": "Sent! Check your DMs 📩",
+      "dm": "Here's your free Follow-up Guide 👇\nhttps://example.com/guide\nPop your email in and it lands in your inbox in a minute."
+    }
+  ],
+  "by_media": {}
+}

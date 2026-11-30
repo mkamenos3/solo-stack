@@ -1,0 +1,79 @@
+{
+  "number": 1,
+  "topic": "A 3-step client follow-up system that writes itself",
+  "slides": [
+    {
+      "layout": "hook",
+      "kicker": "Client follow-ups on autopilot",
+      "bignum": "3",
+      "title": "Steps to [never forget] a follow-up",
+      "sub": "A tiny system that drafts every follow-up for you. You just check it and hit send.",
+      "chips": ["Notes", "Claude", "Email"],
+      "swipe": "swipe for the setup"
+    },
+    {
+      "layout": "build",
+      "label": "WHAT IT LOOKS LIKE",
+      "title": "The draft is [waiting for you]",
+      "sub": "Example Bakery Co. A quote went out on Monday; by Thursday a polite nudge is ready.",
+      "visual": {
+        "type": "chat",
+        "name": "Follow-up assistant",
+        "status": "drafts, never sends",
+        "messages": [
+          { "from": "me", "text": "Who's waiting on me this week?", "time": "9:02 am" },
+          { "from": "them", "text": "2 quotes and 1 invoice. Drafts are ready for all three.", "time": "9:02 am" },
+          { "from": "them", "text": "Hi Sam, just checking the wedding-cake quote reached you. Happy to adjust anything.", "time": "9:03 am", "highlight": true }
+        ]
+      },
+      "stack": ["Notes", "Claude", "Email"]
+    },
+    {
+      "layout": "build",
+      "label": "HOW IT WORKS",
+      "title": "3 steps, [no app to build]",
+      "sub": "One note per client, one prompt, one quick check.",
+      "visual": {
+        "type": "flow",
+        "steps": [
+          { "app": "Notes", "text": "Log who, what you sent, and when" },
+          { "app": "Claude", "text": "It drafts the nudge in your voice", "hot": true },
+          { "app": "You", "text": "Read it in 30 seconds and send" }
+        ]
+      }
+    },
+    {
+      "layout": "prompt",
+      "label": "COPY THIS",
+      "title": "The [follow-up] prompt",
+      "prompt": "Here are my open quotes and invoices:\n{paste your notes}\n\nFor each one older than {3 days},\ndraft a short, friendly follow-up\nin my voice: {warm, no pressure}.\nNever invent prices or dates.",
+      "note": "The last line matters most: the draft only uses facts from your notes."
+    },
+    {
+      "layout": "compare",
+      "title": "Memory vs [a system]",
+      "before_label": "WITHOUT",
+      "after_label": "WITH",
+      "before": ["Quotes go quiet", "You remember on Sunday night", "Awkward late chase", "Work goes elsewhere"],
+      "after": ["A list every morning", "Drafts already written", "Sent in a minute", "More yeses"]
+    },
+    {
+      "layout": "list",
+      "title": "What's in [the guide]",
+      "dense": true,
+      "fill": true,
+      "rows": [
+        { "text": "The client note template", "detail": "three fields, any notes app", "badge": "STEP 1" },
+        { "text": "The drafting prompt", "detail": "plus a version for invoices", "badge": "STEP 2", "hot": true },
+        { "text": "The 30-second check", "detail": "what to look for before sending", "badge": "STEP 3" },
+        { "text": "Tone examples", "detail": "warm, brief, formal", "badge": "BONUS" }
+      ]
+    },
+    {
+      "layout": "cta",
+      "keyword": "GUIDE",
+      "pre": "WANT THE FULL SETUP?",
+      "sub": "and I'll DM you the free Follow-up Guide: the template, both prompts and the checklist."
+    }
+  ]
+}

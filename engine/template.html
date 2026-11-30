@@ -1,0 +1,453 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #F2EFE6; --ink: #141414; --accent: #D4FF3A; --muted: #6B675E; --card: #FFFFFF;
+    --display: "Bricolage Grotesque", sans-serif; --mono: "JetBrains Mono", monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #999; font-family: var(--display); color: var(--ink); }
+  @page { size: 1080px 1350px; margin: 0; }
+
+  .slide {
+    width: 1080px; height: 1350px; position: relative; overflow: hidden;
+    background: var(--paper); padding: 88px 84px 0; display: flex; flex-direction: column;
+    page-break-after: always; break-after: page;
+  }
+  /* faint grid paper */
+  .slide::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background-image: linear-gradient(rgba(20,20,20,.05) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(20,20,20,.05) 1px, transparent 1px);
+    background-size: 54px 54px;
+  }
+  .slide > * { position: relative; flex-shrink: 0; }
+  .slide > .body, .slide > .visual { flex-shrink: 1; min-height: 0; }
+  .hook .body { margin: 40px 0 36px; }
+
+  /* top bar + footer */
+  .topbar { display: flex; justify-content: space-between; align-items: center;
+    font: 700 24px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+  .topbar .brand { display: flex; align-items: center; gap: 14px; }
+  .logo { width: 34px; height: 34px; background: var(--ink); position: relative; }
+  .logo::after { content: ""; position: absolute; left: 7px; top: 7px; width: 20px; height: 9px; background: var(--accent); box-shadow: 0 11px 0 var(--paper); }
+  .footer { margin-top: auto; height: 120px; border-top: 3px solid var(--ink);
+    display: flex; justify-content: space-between; align-items: center;
+    font: 700 26px/1 var(--mono); }
+  .footer .save { display: flex; align-items: center; gap: 12px; }
+  .footer .save b { background: var(--ink); color: var(--paper); padding: 10px 16px; }
+
+  mark { background: linear-gradient(transparent 12%, var(--accent) 12%, var(--accent) 88%, transparent 88%); color: inherit; padding: 0 .08em; }
+  .kicker { font: 700 28px/1.2 var(--mono); letter-spacing: .06em; text-transform: uppercase; }
+  .tag { display: inline-block; background: var(--ink); color: var(--accent); font: 700 30px/1 var(--mono); padding: 14px 20px; letter-spacing: .06em; }
+  h1 { font-weight: 800; letter-spacing: -.035em; line-height: .95; }
+  .sub { font-size: 40px; line-height: 1.25; font-weight: 400; color: #2b2a27; }
+  .card { background: var(--card); border: 4px solid var(--ink); box-shadow: 14px 14px 0 var(--ink); }
+
+  /* chips joined with + */
+  .stack { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+  .chip { border: 3px solid var(--ink); background: var(--card); font: 700 28px/1 var(--mono); padding: 16px 22px; }
+  .plus { font: 800 40px/1 var(--display); }
+
+  /* ---------- HOOK ---------- */
+  .hook .body { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 48px; }
+  .hook h1 { font-size: 132px; }
+  .hook .bignum { font: 800 340px/.8 var(--display); letter-spacing: -.06em; -webkit-text-stroke: 4px var(--ink); color: transparent; margin-bottom: -10px; }
+  .hook .swipe { font: 700 28px/1 var(--mono); display: flex; align-items: center; gap: 14px; }
+  .hook .swipe::after { content: "→"; font-size: 40px; }
+
+  /* ---------- BUILD ---------- */
+  .build .head { margin-top: 56px; display: flex; flex-direction: column; gap: 22px; }
+  .build h1 { font-size: 92px; }
+  .build .sub { font-size: 36px; }
+  .build .visual { margin: 44px 0 0; flex: 1; min-height: 0; display: flex; justify-content: center; align-items: flex-start; }
+  .build .stackrow { margin: 34px 0 40px; display: flex; align-items: center; gap: 22px; }
+  .build .stackrow .label { font: 700 24px/1 var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+  .build .stackrow .stack { flex-wrap: nowrap; gap: 12px; }
+  .build .stackrow .chip { font-size: 23px; padding: 12px 16px; white-space: nowrap; }
+  .build .stackrow .plus { font-size: 30px; }
+  .build h1 { font-size: 84px; }
+  .build .sub { font-size: 32px; }
+  .build .head { margin-top: 44px; gap: 18px; }
+  .build .visual { margin-top: 36px; }
+
+  /* chat mockup */
+  .chat { width: 820px; padding: 0; overflow: hidden; }
+  .chat .bar { background: var(--ink); color: var(--paper); padding: 22px 28px; display: flex; align-items: center; gap: 18px; font: 600 30px/1 var(--display); }
+  .chat .bar .dot { width: 44px; height: 44px; border-radius: 50%; background: var(--accent); }
+  .chat .bar small { display: block; font: 400 20px/1.4 var(--mono); color: #bdb9ae; }
+  .chat .msgs { padding: 28px; display: flex; flex-direction: column; gap: 18px; background: #F7F5EF; }
+  .msg { max-width: 78%; font-size: 29px; line-height: 1.3; padding: 18px 22px; border: 3px solid var(--ink); }
+  .msg.in { align-self: flex-start; background: var(--card); }
+  .msg.out { align-self: flex-end; background: var(--accent); }
+  .msg .t { display: block; font: 400 18px/1 var(--mono); color: var(--muted); margin-top: 10px; text-align: right; }
+  .msg.hl { outline: 5px dashed var(--ink); outline-offset: 10px; }
+
+  /* kpi dashboard mockup */
+  .dash { width: 880px; padding: 30px; }
+  .dash .dtitle { display: flex; justify-content: space-between; font: 700 26px/1 var(--mono); margin-bottom: 26px; }
+  .dash .dtitle span:last-child { color: var(--muted); font-weight: 400; }
+  .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .kpi { border: 3px solid var(--ink); padding: 20px; }
+  .kpi .l { font: 400 20px/1 var(--mono); color: var(--muted); text-transform: uppercase; }
+  .kpi .v { font: 800 58px/1 var(--display); margin: 14px 0 10px; letter-spacing: -.03em; }
+  .kpi .d { font: 700 20px/1 var(--mono); }
+  .bars { margin-top: 24px; height: 200px; display: flex; align-items: flex-end; gap: 14px; border-bottom: 3px solid var(--ink); padding: 0 6px; }
+  .bars div { flex: 1; background: var(--ink); }
+  .bars div.on { background: var(--accent); border: 3px solid var(--ink); border-bottom: 0; }
+
+  /* github repo card mockup */
+  .gh { width: 880px; padding: 34px 36px; }
+  .gh .rn { display: flex; align-items: center; gap: 16px; font: 700 34px/1.2 var(--mono); }
+  .gh .rn .ic { width: 40px; height: 46px; border: 4px solid var(--ink); border-radius: 3px 6px 6px 3px; position: relative; flex-shrink: 0; }
+  .gh .rn .ic::after { content: ""; position: absolute; left: 6px; right: 6px; top: 8px; height: 4px; background: var(--ink); box-shadow: 0 9px 0 var(--ink); }
+  .gh .rn span { color: var(--muted); font-weight: 400; }
+  .gh .pub { margin-left: auto; font: 700 18px/1 var(--mono); border: 3px solid var(--ink); border-radius: 30px; padding: 8px 14px; }
+  .gh .desc { font: 400 32px/1.35 var(--display); margin: 26px 0 30px; }
+  .gh .meta { display: flex; gap: 26px; flex-wrap: wrap; align-items: center; padding-top: 24px; border-top: 3px dashed #c9c5ba; font: 700 24px/1 var(--mono); }
+  .gh .meta .star { background: var(--accent); border: 3px solid var(--ink); padding: 10px 14px; }
+  .gh .meta .lang::before { content: ""; display: inline-block; width: 18px; height: 18px; border-radius: 50%; background: var(--ink); margin-right: 10px; vertical-align: -2px; }
+
+  .build .visual:has(.gh) { flex-direction: column; align-items: center; gap: 56px; }
+  .ask { width: 880px; display: flex; flex-direction: column; align-items: flex-end; gap: 12px; }
+  .ask .who { font: 700 20px/1 var(--mono); color: var(--muted); letter-spacing: .08em; }
+  .ask .msg { max-width: 92%; font-size: 32px; box-shadow: 8px 8px 0 var(--ink); }
+
+  /* ---------- PROMPT ---------- */
+  .prompt .head { margin-top: 56px; display: flex; flex-direction: column; gap: 22px; }
+  .prompt h1 { font-size: 88px; }
+  .promptbox { margin-top: 48px; background: var(--ink); color: #EDEAE0; border: 4px solid var(--ink); box-shadow: 14px 14px 0 var(--accent), 14px 14px 0 4px var(--ink); }
+  .promptbox .pbar { display: flex; justify-content: space-between; padding: 20px 28px; border-bottom: 2px solid #333; font: 700 22px/1 var(--mono); color: #9a968c; }
+  .promptbox .pbar b { color: var(--accent); }
+  .promptbox pre { white-space: pre-wrap; font: 400 29px/1.5 var(--mono); padding: 30px 32px 36px; }
+  .promptbox pre em { font-style: normal; color: var(--ink); background: var(--accent); padding: 0 6px; }
+  .prompt .note { margin-top: 44px; font: 400 30px/1.35 var(--display); color: #2b2a27; }
+
+  /* ---------- LIST ---------- */
+  .list h1 { font-size: 88px; margin: 56px 0 44px; }
+  .rows { display: flex; flex-direction: column; gap: 22px; }
+  .row { display: grid; grid-template-columns: 96px 1fr auto; align-items: center; gap: 26px; padding: 22px 26px; background: var(--card); border: 3px solid var(--ink); }
+  .row .n { font: 800 56px/1 var(--display); }
+  .row .t { font: 600 36px/1.15 var(--display); }
+  .row .t small { display: block; font: 400 22px/1.3 var(--mono); color: var(--muted); margin-top: 8px; }
+  .row .badge { font: 700 22px/1 var(--mono); padding: 12px 14px; border: 3px solid var(--ink); }
+  .row .badge.hot { background: var(--accent); }
+  .rows.dense { gap: 12px; }
+  .rows.dense .row { grid-template-columns: 64px 1fr auto; padding: 14px 22px; gap: 20px; }
+  .rows.dense .row .n { font-size: 40px; }
+  .rows.dense .row .t { font-size: 30px; }
+  .rows.dense .row .t small { font-size: 20px; margin-top: 4px; }
+  .rows.dense .row .badge { font-size: 20px; padding: 10px 12px; }
+
+  /* ---------- CTA ---------- */
+  .cta { background: var(--ink); color: var(--paper); }
+  .cta::before { background-image: linear-gradient(rgba(242,239,230,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(242,239,230,.06) 1px, transparent 1px); }
+  .cta .logo { background: var(--accent); }
+  .cta .logo::after { background: var(--ink); box-shadow: 0 11px 0 var(--accent); }
+  .cta .body { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 40px; }
+  .cta .pre { font: 700 34px/1 var(--mono); letter-spacing: .1em; }
+  .cta h1 { font-size: 200px; line-height: .85; }
+  .cta .kw { display: inline-block; background: var(--accent); color: var(--ink); padding: 6px 28px 18px; transform: rotate(-2deg); }
+  .cta .sub { color: #d9d5ca; font-size: 44px; }
+  .cta .footer { border-top-color: var(--paper); }
+  .cta .footer .save b { background: var(--accent); color: var(--ink); }
+
+  /* ---------- GUIDE PAGES (lead magnet PDF) ---------- */
+  .cover { background: var(--ink); color: var(--paper); }
+  .cover::before { background-image: linear-gradient(rgba(242,239,230,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(242,239,230,.06) 1px, transparent 1px); }
+  .cover .logo { background: var(--accent); }
+  .cover .logo::after { background: var(--ink); box-shadow: 0 11px 0 var(--accent); }
+  .cover .body { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 40px; }
+  .cover h1 { font-size: 150px; line-height: .9; }
+  .cover h1 mark { color: var(--ink); }
+  .cover .sub { color: #d9d5ca; font-size: 42px; }
+  .cover .meta { display: flex; gap: 16px; flex-wrap: wrap; }
+  .cover .meta span { border: 3px solid var(--paper); font: 700 24px/1 var(--mono); padding: 14px 18px; }
+  .cover .footer { border-top-color: var(--paper); }
+  .cover .footer .save b { background: var(--accent); color: var(--ink); }
+
+  .howto h1, .closing h1 { font-size: 92px; margin: 56px 0 40px; }
+  .steps { display: flex; flex-direction: column; gap: 26px; }
+  .step { display: grid; grid-template-columns: 84px 1fr; gap: 26px; align-items: start; }
+  .step .n { width: 84px; height: 84px; background: var(--accent); border: 4px solid var(--ink); display: grid; place-items: center; font: 800 44px/1 var(--display); }
+  .step .t { font: 600 36px/1.2 var(--display); padding-top: 6px; }
+  .step .t small { display: block; font: 400 26px/1.4 var(--display); color: #3a3833; margin-top: 8px; }
+  .step code, .repo code { font: 700 .82em/1 var(--mono); background: var(--card); border: 2px solid var(--ink); padding: 3px 8px; }
+  .callout { margin-top: 40px; padding: 26px 30px; border: 4px solid var(--ink); background: var(--card); font: 400 27px/1.4 var(--display); box-shadow: 10px 10px 0 var(--ink); }
+  .callout b { font-weight: 800; }
+
+  .repo .head { margin-top: 40px; display: flex; flex-direction: column; gap: 14px; }
+  .repo h1 { font-size: 84px; }
+  .repo .url { font: 700 23px/1 var(--mono); color: var(--muted); }
+  .repo .what { font-size: 32px; line-height: 1.25; margin-top: 6px; }
+  .repo .facts { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 24px; }
+  .repo .facts span { border: 3px solid var(--ink); background: var(--card); font: 700 20px/1 var(--mono); padding: 10px 12px; }
+  .repo .facts span.hot { background: var(--accent); }
+  .repo .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 22px; }
+  .repo .box { border: 3px solid var(--ink); padding: 16px 20px; background: var(--card); }
+  .repo .box .l { font: 700 18px/1 var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 8px; }
+  .repo .box .v { font: 400 23px/1.35 var(--display); }
+  .repo .promptbox { margin-top: 26px; }
+  .repo .promptbox .pbar { padding: 16px 26px; font-size: 20px; }
+  .repo .promptbox pre { font-size: 22px; line-height: 1.5; padding: 20px 26px 24px; }
+  .repo .warn { margin-top: 22px; font: 400 20px/1.4 var(--mono); color: #3a3833; }
+
+  .closing .rows { gap: 18px; }
+  .closing .fine { margin-top: 36px; font: 400 21px/1.5 var(--mono); color: var(--muted); }
+
+  /* prompt pack page: several prompts per page */
+  .prompts h1 { font-size: 80px; margin: 48px 0 30px; }
+  .pitems { display: flex; flex-direction: column; gap: 30px; }
+  .pitem .ph { display: flex; align-items: baseline; gap: 16px; margin-bottom: 14px; }
+  .pitem .ph b { font: 800 40px/1.1 var(--display); letter-spacing: -.02em; }
+  .pitem .ph span { font: 700 20px/1 var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+  .pitem .promptbox { margin-top: 0; box-shadow: 10px 10px 0 var(--accent), 10px 10px 0 4px var(--ink); }
+  .pitem .promptbox pre { font-size: 23px; padding: 20px 26px 24px; }
+
+  /* flow visual: steps joined by arrows */
+  .flow { width: 860px; display: flex; flex-direction: column; align-items: stretch; }
+  .flow .node { display: grid; grid-template-columns: 210px 1fr; align-items: center; background: var(--card); border: 4px solid var(--ink); box-shadow: 10px 10px 0 var(--ink); }
+  .flow .node .app { align-self: stretch; display: grid; place-items: center; text-align: center; background: var(--ink); color: var(--accent); font: 700 24px/1.15 var(--mono); padding: 18px 12px; }
+  .flow .node .txt { font: 400 30px/1.3 var(--display); padding: 20px 26px; }
+  .flow .node.hot { background: var(--accent); }
+  .flow .arrow { align-self: center; font: 800 44px/1 var(--display); height: 64px; display: grid; place-items: center; }
+
+  /* spreadsheet visual */
+  .sheet { width: 880px; padding: 0; overflow: hidden; }
+  .sheet .sbar { background: #E7E3D8; border-bottom: 3px solid var(--ink); padding: 16px 22px; font: 700 22px/1 var(--mono); display: flex; justify-content: space-between; }
+  .sheet .sbar span:last-child { color: var(--muted); font-weight: 400; }
+  .sheet table { width: 100%; border-collapse: collapse; font: 400 23px/1.2 var(--mono); table-layout: fixed; }
+  .sheet th { background: #F7F5EF; font-weight: 700; color: var(--muted); padding: 12px 12px; border-bottom: 2px solid var(--ink); text-align: left; }
+  .sheet td { padding: 14px 12px; border-bottom: 1px solid #D9D5CA; border-right: 1px solid #D9D5CA; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sheet th:first-child, .sheet td:first-child { width: 56px; text-align: center; color: var(--muted); background: #F7F5EF; }
+  .sheet td.bad { background: repeating-linear-gradient(-45deg, #fff 0 8px, #EDEAE0 8px 16px); text-decoration: line-through; text-decoration-thickness: 3px; }
+  .sheet td.good { background: var(--accent); font-weight: 700; }
+  .sheet .snote { padding: 16px 22px; font: 700 22px/1.3 var(--mono); border-top: 3px solid var(--ink); }
+
+  /* pick visual: one tool recommendation */
+  .pick { width: 880px; padding: 36px 40px; }
+  .pick .pl { font: 700 22px/1 var(--mono); color: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
+  .pick .tool { font: 800 104px/1 var(--display); letter-spacing: -.04em; margin: 14px 0 6px; }
+  .pick .by { font: 400 24px/1 var(--mono); color: var(--muted); }
+  .pick ul { list-style: none; margin: 28px 0 0; padding-top: 24px; border-top: 3px dashed #c9c5ba; display: flex; flex-direction: column; gap: 14px; }
+  .pick li { font: 400 30px/1.3 var(--display); padding-left: 44px; position: relative; }
+  .pick li::before { content: "✓"; position: absolute; left: 0; top: 0; font-weight: 800; background: var(--accent); border: 2px solid var(--ink); width: 32px; height: 32px; display: grid; place-items: center; font-size: 20px; }
+  .pick .foot { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 28px; font: 700 22px/1 var(--mono); }
+  .pick .foot span { border: 3px solid var(--ink); padding: 10px 14px; }
+  .pick .foot span:first-child { background: var(--accent); }
+
+  /* ---------- COMPARE (before / after) ---------- */
+  .compare h1 { font-size: 84px; margin: 52px 0 40px; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+  .colx { border: 4px solid var(--ink); background: var(--card); }
+  .colx .ch { font: 700 26px/1 var(--mono); letter-spacing: .08em; padding: 20px 24px; border-bottom: 4px solid var(--ink); background: #E7E3D8; }
+  .colx.after { box-shadow: 14px 14px 0 var(--ink); }
+  .colx.after .ch { background: var(--accent); }
+  .colx ul { list-style: none; padding: 10px 24px 18px; }
+  .colx li { font: 400 29px/1.3 var(--display); padding: 16px 0 16px 46px; position: relative; border-bottom: 2px dashed #D9D5CA; }
+  .colx li:last-child { border-bottom: 0; }
+  .colx li::before { position: absolute; left: 0; top: 16px; width: 32px; height: 32px; display: grid; place-items: center; font: 800 20px/1 var(--display); border: 2px solid var(--ink); }
+  .colx.before li { color: #4a4843; }
+  .colx.before li::before { content: "✕"; background: #E7E3D8; }
+  .colx.after li::before { content: "✓"; background: var(--accent); }
+  .compare .note { margin-top: 40px; font: 400 30px/1.35 var(--display); color: #2b2a27; }
+  .colx li { font-size: 34px; }
+
+  /* vertically centre the content of text-only slides (prompt, compare, and lists marked "fill") */
+  .slide.prompt .head, .slide.compare h1, .slide.fill > h1 { margin-top: auto; }
+  .slide.prompt .footer, .slide.compare .footer, .slide.fill .footer { margin-top: auto; }
+  .slide.prompt > :nth-last-child(2), .slide.compare > :nth-last-child(2), .slide.fill > :nth-last-child(2) { margin-bottom: 40px; }
+  .list.fill .rows { gap: 26px; }
+  .list.fill .row { padding: 30px 30px; grid-template-columns: 110px 1fr auto; }
+  .list.fill .row .n { font-size: 64px; }
+  .list.fill .row .t { font-size: 44px; }
+  .list.fill .row .t small { font-size: 26px; margin-top: 10px; }
+  .list.fill .row .badge { font-size: 24px; }
+  .howto.fill .steps { gap: 44px; }
+  .howto.fill .step { grid-template-columns: 100px 1fr; gap: 30px; }
+  .howto.fill .step .n { width: 100px; height: 100px; font-size: 54px; }
+  .howto.fill .step .t { font-size: 46px; }
+  .howto.fill .step .t small { font-size: 32px; margin-top: 12px; }
+  .howto.fill .callout { font-size: 32px; margin-top: 52px; }
+  .build .visual:has(.pick) { align-items: center; }
+  .pick .tool { font-size: 120px; }
+  .pick li { font-size: 34px; padding-left: 50px; }
+  .pick li::before { width: 36px; height: 36px; top: 2px; }
+  .pick .foot { font-size: 24px; }
+  .sheet table { font-size: 26px; }
+  .sheet th:nth-child(2), .sheet td:nth-child(2) { width: 25%; }
+  .sheet th:nth-child(3), .sheet td:nth-child(3) { width: 32%; }
+  .list.fill .rows.dense .row { padding: 18px 24px; grid-template-columns: 72px 1fr auto; }
+  .list.fill .rows.dense .row .n { font-size: 44px; }
+  .list.fill .rows.dense .row .t { font-size: 32px; }
+  .list.fill .rows.dense .row .t small { font-size: 21px; margin-top: 4px; }
+  .list.fill .rows.dense .row .badge { font-size: 20px; }
+</style>
+</head>
+<body>
+<div id="deck"></div>
+<script>
+const esc = s => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+// [text] -> highlighter, {text} -> prompt variable
+const fmt = s => esc(s).replace(/\[(.+?)\]/g, "<mark>$1</mark>").replace(/\{([^{}]+?)\}/g, (_, v) => v.split("\n").map(x => `<em>${x}</em>`).join("\n")).replace(/\n/g, "<br>");
+
+function chrome(brand, post, i, n, inner, cls) {
+  const num = String(post.number).padStart(3, "0");
+  return `<section class="slide ${cls}">
+    <div class="topbar"><div class="brand"><div class="logo"></div>${esc(brand.name)}</div>
+      <div>${esc(post.series || brand.series)}${post.series ? "" : " " + num} · ${String(i+1).padStart(2,"0")}/${String(n).padStart(2,"0")}</div></div>
+    ${inner}
+    <div class="footer"><span>${esc(brand.handle)}</span><span class="save">${esc(post.footer_right || "save for later")} <b>↓</b></span></div>
+  </section>`;
+}
+
+const stack = items => `<div class="stack">${items.map((c, i) =>
+  (i ? '<span class="plus">+</span>' : "") + `<span class="chip">${esc(c)}</span>`).join("")}</div>`;
+
+const visuals = {
+  chat: v => `<div class="card chat"><div class="bar"><div class="dot"></div><div>${esc(v.name)}<small>${esc(v.status || "online")}</small></div></div>
+    <div class="msgs">${v.messages.map(m => `<div class="msg ${m.from === "me" ? "out" : "in"} ${m.highlight ? "hl" : ""}">${esc(m.text)}<span class="t">${esc(m.time || "")}</span></div>`).join("")}</div></div>`,
+  dashboard: v => `<div class="card dash"><div class="dtitle"><span>${esc(v.title)}</span><span>${esc(v.period || "")}</span></div>
+    <div class="kpis">${v.kpis.map(k => `<div class="kpi"><div class="l">${esc(k.label)}</div><div class="v">${esc(k.value)}</div><div class="d">${esc(k.delta || "")}</div></div>`).join("")}</div>
+    <div class="bars">${v.bars.map((b, i) => `<div class="${i === v.bars.length - 1 ? "on" : ""}" style="height:${b}%"></div>`).join("")}</div></div>`,
+};
+
+visuals.flow = v => `<div class="flow">${v.steps.map((st, i) =>
+    (i ? '<div class="arrow">↓</div>' : "") + `<div class="node ${st.hot ? "hot" : ""}"><div class="app">${esc(st.app)}</div><div class="txt">${fmt(st.text)}</div></div>`).join("")}</div>`;
+visuals.sheet = v => `<div class="card sheet"><div class="sbar"><span>${esc(v.title)}</span><span>${esc(v.note_right || "")}</span></div>
+    <table><tr><th></th>${v.cols.map(c => `<th>${esc(c)}</th>`).join("")}</tr>${v.rows.map((r, i) =>
+      `<tr><td>${i + 2}</td>${r.map(c => { const m = /^(!|\+)/.exec(c); return `<td class="${m ? (m[1] === "!" ? "bad" : "good") : ""}">${esc(m ? c.slice(1) : c)}</td>`; }).join("")}</tr>`).join("")}</table>
+    ${v.note ? `<div class="snote">${esc(v.note)}</div>` : ""}</div>`;
+visuals.pick = v => `<div class="card pick"><div class="pl">${esc(v.label || "Use this")}</div><div class="tool">${esc(v.tool)}</div><div class="by">${esc(v.by || "")}</div>
+    <ul>${v.why.map(w => `<li>${fmt(w)}</li>`).join("")}</ul>
+    <div class="foot">${(v.facts || []).map(f => `<span>${esc(f)}</span>`).join("")}</div></div>`;
+
+visuals.repo = v => `<div class="card gh"><div class="rn"><div class="ic"></div><div><span>${esc(v.owner)} /</span> ${esc(v.name)}</div><div class="pub">Public</div></div>
+    <p class="desc">${esc(v.desc)}</p>
+    <div class="meta"><span class="star">★ ${esc(v.stars)}</span><span class="lang">${esc(v.lang || "")}</span><span>${esc(v.license || "")}</span><span>updated ${esc(v.updated || "")}</span></div></div>
+    ${v.ask ? `<div class="ask"><div class="who">YOU → CLAUDE</div><div class="msg out">${esc(v.ask)}</div></div>` : ""}`;
+
+const layouts = {
+  hook: s => `<div class="body">
+      ${s.kicker ? `<div class="kicker">${fmt(s.kicker)}</div>` : ""}
+      ${s.bignum ? `<div class="bignum">${esc(s.bignum)}</div>` : ""}
+      <h1>${fmt(s.title)}</h1>
+      ${s.sub ? `<p class="sub">${fmt(s.sub)}</p>` : ""}
+      ${s.chips ? stack(s.chips) : ""}
+      <div class="swipe">${esc(s.swipe || "swipe")}</div></div>`,
+  build: s => `<div class="head"><div><span class="tag">${esc(s.label)}</span></div>
+      <h1>${fmt(s.title)}</h1><p class="sub">${fmt(s.sub)}</p></div>
+      <div class="visual">${visuals[s.visual.type](s.visual)}</div>
+      ${s.stack ? `<div class="stackrow"><span class="label">Stack</span>${stack(s.stack)}</div>` : ""}`,
+  prompt: s => `<div class="head"><div><span class="tag">${esc(s.label || "COPY THIS")}</span></div><h1>${fmt(s.title)}</h1></div>
+      <div class="promptbox"><div class="pbar"><span>prompt.txt</span><b>● paste into Claude</b></div><pre>${fmt(s.prompt)}</pre></div>
+      ${s.note ? `<p class="note">${fmt(s.note)}</p>` : ""}`,
+  compare: s => `<h1>${fmt(s.title)}</h1><div class="cols">
+      <div class="colx before"><div class="ch">${esc(s.before_label || "BEFORE")}</div><ul>${s.before.map(x => `<li>${fmt(x)}</li>`).join("")}</ul></div>
+      <div class="colx after"><div class="ch">${esc(s.after_label || "AFTER")}</div><ul>${s.after.map(x => `<li>${fmt(x)}</li>`).join("")}</ul></div></div>
+      ${s.note ? `<p class="note">${fmt(s.note)}</p>` : ""}`,
+  list: s => `<h1>${fmt(s.title)}</h1><div class="rows ${s.dense ? "dense" : ""}">${s.rows.map((r, i) =>
+      `<div class="row"><span class="n">${String(i+1).padStart(2,"0")}</span><span class="t">${esc(r.text)}${r.detail ? `<small>${esc(r.detail)}</small>` : ""}</span>${r.badge ? `<span class="badge ${r.hot ? "hot" : ""}">${esc(r.badge)}</span>` : "<span></span>"}</div>`).join("")}</div>`,
+  // title (optional) replaces "Comment KEYWORD": [word] becomes the tilted highlight, \n a line break
+  cta: (s, brand) => `<div class="body"><div class="pre">${esc(s.pre || "WANT THE FULL SETUP?")}</div>
+      <h1>${s.title ? esc(s.title).replace(/\[(.+?)\]/g, '<span class="kw">$1</span>').replace(/\n/g, "<br>")
+        : `Comment<br><span class="kw">“${esc(s.keyword || brand.cta_keyword)}”</span>`}</h1>
+      <p class="sub">${fmt(s.sub)}</p></div>`,
+
+  // guide pages
+  cover: s => `<div class="body"><div class="pre kicker">${fmt(s.kicker || "")}</div><h1>${fmt(s.title)}</h1>
+      <p class="sub">${fmt(s.sub)}</p>${s.meta ? `<div class="meta">${s.meta.map(m => `<span>${esc(m)}</span>`).join("")}</div>` : ""}</div>`,
+  howto: s => `<h1>${fmt(s.title)}</h1><div class="steps">${s.steps.map((st, i) =>
+      `<div class="step"><div class="n">${i+1}</div><div class="t">${fmt(st.text)}${st.detail ? `<small>${fmt(st.detail)}</small>` : ""}</div></div>`).join("")}</div>
+      ${s.callout ? `<div class="callout">${fmt(s.callout)}</div>` : ""}`,
+  repo: s => `<div class="head"><div><span class="tag">${esc(s.label)}</span></div>
+      <h1>${fmt(s.name)}</h1><div class="url">${esc(s.url)}</div><p class="what">${fmt(s.what)}</p></div>
+      <div class="facts">${(s.facts || []).map((f, i) => `<span class="${i === 0 ? "hot" : ""}">${esc(f)}</span>`).join("")}</div>
+      <div class="grid2"><div class="box"><div class="l">Best for</div><div class="v">${fmt(s.best_for)}</div></div>
+        <div class="box"><div class="l">You'll need</div><div class="v">${fmt(s.needs)}</div></div></div>
+      <div class="promptbox"><div class="pbar"><span>prompt.txt</span><b>● paste into Claude Code</b></div><pre>${fmt(s.prompt)}</pre></div>
+      ${s.warn ? `<p class="warn">⚠ ${fmt(s.warn)}</p>` : ""}`,
+  closing: s => `<h1>${fmt(s.title)}</h1><div class="rows">${s.rows.map((r, i) =>
+      `<div class="row"><span class="n">${String(i+1).padStart(2,"0")}</span><span class="t">${esc(r.text)}${r.detail ? `<small>${esc(r.detail)}</small>` : ""}</span><span></span></div>`).join("")}</div>
+      ${s.fine ? `<p class="fine">${fmt(s.fine)}</p>` : ""}`,
+  prompts: s => `<h1>${fmt(s.title)}</h1><div class="pitems">${s.items.map(it =>
+      `<div class="pitem"><div class="ph"><b>${esc(it.name)}</b>${it.when ? `<span>${esc(it.when)}</span>` : ""}</div>
+      <div class="promptbox"><div class="pbar"><span>${esc(it.id || "prompt.txt")}</span><b>● paste into Claude</b></div><pre>${fmt(it.prompt)}</pre></div></div>`).join("")}</div>`,
+};
+
+// Brand fonts: any Google Font named in brand.json "fonts" is loaded on the fly (the defaults are preloaded above).
+async function loadFonts(fonts = {}) {
+  const r = document.documentElement.style;
+  if (fonts.display) r.setProperty("--display", `"${fonts.display}", sans-serif`);
+  if (fonts.mono) r.setProperty("--mono", `"${fonts.mono}", monospace`);
+  const extra = [fonts.display, fonts.mono].filter(f => f && !["Bricolage Grotesque", "JetBrains Mono"].includes(f));
+  if (!extra.length) return;
+  const link = document.createElement("link");
+  link.rel = "stylesheet";
+  link.href = "https://fonts.googleapis.com/css2?" + extra.map(f => "family=" + f.replace(/ /g, "+") + ":wght@400;600;700;800").join("&") + "&display=swap";
+  await new Promise(res => { link.onload = link.onerror = res; document.head.appendChild(link); });
+}
+
+window.renderDeck = async (brand, post) => {
+  const r = document.documentElement.style;
+  for (const [k, v] of Object.entries(brand.colors)) r.setProperty(`--${k}`, v);
+  await loadFonts(brand.fonts);
+  const n = post.slides.length;
+  document.getElementById("deck").innerHTML = post.slides.map((s, i) =>
+    chrome(brand, post, i, n, layouts[s.layout](s, brand), s.layout + (s.fill ? " fill" : ""))).join("");
+  return document.fonts.ready.then(() => { fit(); return n; });
+};
+
+// Keep every slide inside its frame: scale mockups down, shrink oversized headlines.
+function fit() {
+  document.querySelectorAll(".visual").forEach(v => {
+    const c = v.firstElementChild;
+    const s = Math.min(1, (v.clientHeight - 24) / c.offsetHeight);
+    c.style.transform = `scale(${s})`;
+    c.style.transformOrigin = "top center";
+  });
+  // repo pages: shrink the prompt text until the page fits
+  document.querySelectorAll(".slide.repo").forEach(sl => {
+    const pre = sl.querySelector("pre"), h = sl.querySelector("h1"), what = sl.querySelector(".what");
+    const over = () => sl.scrollHeight > sl.clientHeight;
+    let size = parseFloat(getComputedStyle(pre).fontSize);
+    while (over() && size > 19) { size -= 1; pre.style.fontSize = size + "px"; }
+    let hs = parseFloat(getComputedStyle(h).fontSize), ws = parseFloat(getComputedStyle(what).fontSize);
+    while (over() && hs > 52) { hs -= 4; ws -= .6; h.style.fontSize = hs + "px"; what.style.fontSize = ws + "px"; }
+    while (h.scrollWidth > h.clientWidth && hs > 40) { hs -= 4; h.style.fontSize = hs + "px"; }
+  });
+  // prompt slides and prompt-pack pages: fit the prompt text to the slide
+  // (carousel prompt slides also grow it to fill the space, up to 40px)
+  document.querySelectorAll(".slide.prompt, .slide.prompts").forEach(sl => {
+    const pres = [...sl.querySelectorAll("pre")];
+    const over = () => sl.scrollHeight > sl.clientHeight || pres.some(p => p.scrollWidth > p.clientWidth);
+    const set = v => pres.forEach(p => p.style.fontSize = v + "px");
+    let size = parseFloat(getComputedStyle(pres[0]).fontSize);
+    pres.forEach(p => p.style.whiteSpace = "pre");  // keep the prompt's own line breaks; never wrap
+    const foot = sl.querySelector(".footer");
+    const spare = () => foot.getBoundingClientRect().top - foot.previousElementSibling.getBoundingClientRect().bottom;
+    const [max, room] = sl.classList.contains("prompt") ? [40, 160] : [32, 60];
+    while (!over() && spare() > room && size < max) { size += 1; set(size); }
+    while (over() && size > 18) { size -= 1; set(size); }
+  });
+  document.querySelectorAll(".hook .body, .cta .body, .cover .body").forEach(b => {
+    const h = b.querySelector("h1"), num = b.querySelector(".bignum");
+    let size = parseFloat(getComputedStyle(h).fontSize);
+    while (b.scrollHeight > b.clientHeight && size > 64) {
+      size -= 4;
+      h.style.fontSize = size + "px";
+      if (num) num.style.fontSize = Math.round(size * 2.2) + "px";
+    }
+    // long CTA keywords (e.g. PROMPTS): shrink until the highlight stays inside the margins
+    const edge = b.getBoundingClientRect().right;
+    const wide = () => [...h.querySelectorAll(".kw")].some(k => k.getBoundingClientRect().right > edge);
+    while (wide() && size > 64) { size -= 4; h.style.fontSize = size + "px"; }
+  });
+}
+</script>
+</body>
+</html>

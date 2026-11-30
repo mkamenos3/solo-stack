@@ -1,0 +1,18 @@
+{
+  "post": "0001",
+  "status": "draft",
+  "platforms": ["instagram"],
+  "media": ["slide-01.jpg", "slide-02.jpg", "slide-03.jpg", "slide-04.jpg", "slide-05.jpg", "slide-06.jpg", "slide-07.jpg"],
+  "caption": "Quotes go quiet because following up is easy to forget, not because clients said no.\n\nThis is a 3-step system: one note per client, one prompt that drafts the follow-up in your voice, and a 30-second check before you send. Claude only drafts. You always send.\n\nThe bakery in the example is made up.\n\nComment GUIDE and I'll DM you the free Follow-up Guide with the template, both prompts and the checklist.\n\n(Follow first so the DM reaches you.)\n\n#aitools #smallbusiness #automation #claudeai #productivity",
+  "alt_text": "Carousel: a 3-step client follow-up system. A chat mock-up of an assistant listing drafted follow-ups, a three-step flow from notes to Claude to you, the drafting prompt in a code box, a without-vs-with comparison, and what's in the guide. The last slide says comment GUIDE for the free Follow-up Guide.",
+  "comment_automation": {
+    "keyword": "GUIDE",
+    "public_reply": "Sent! Check your DMs 📩",
+    "dm": "Here's your free Follow-up Guide 👇\n{link}\nPop your email in and it lands in your inbox in a minute."
+  },
+  "lead_magnet": {
+    "file": "lead-magnets/starter-guide/Acme-Follow-up-Guide.pdf",
+    "link": "https://example.com/guide"
+  },
+  "published": null
+}

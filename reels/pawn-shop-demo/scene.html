@@ -1,0 +1,106 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<title>Kit v2 demo: pawn shop</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
+<style>html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#1F5E66}canvas{position:absolute;inset:0}</style>
+</head><body>
+<script type="module">
+// Kit v2 demo (placeholder voice timings). Two islands: the shop (loan) -> the shelf (forfeit + resale), maths card, end card.
+import { THREE, P, createStage, cameraAt, island, islandMotion, walls, person, pill, bills, coinFlow, ringClock, orbitCoins, plant, textPlane,
+  G, rb, sph, cyl, tor, prog, ease, lerp, outCubic, back, win, pop, loadVoice, start } from "../kit2/diorama.js";
+import { createOverlay } from "../kit2/overlay2.js";
+
+const { voice, VO, DURATION, cue } = await loadVoice({ lead: .3, tail: 2.2 });
+const T = {
+  hook: VO, bring: cue("bring"), hand: cue("hand"), days: cue("30"), plus: cue("plus"), dont: cue("dont"), keep: cue("keep"), sell: cue("sell"), comment: cue("comment"),
+};
+T.swap = T.dont + .4;   // demo only: leaves room for the maths card                       // island 1 -> island 2
+const stage = createStage();
+const { scene } = stage;
+const ui = createOverlay({ series: "HOW IT MAKES MONEY · 01", stage });
+ui.setWords(voice.words);
+
+// ---------- island 1: the shop ----------
+const I1 = G(scene);
+island(I1); walls(I1);
+textPlane(1.7, .53, { text: "PAWN", bg: P.orange, fg: "#fff", radius: 40 }, I1, -.2, 2.3, -2.36);
+for (const y of [.95, 1.6]) rb(2.2, .08, .45, P.wood, I1, 1.8, y, -2.15);
+const guitar = G(I1, -2.0, 1.35, -2.25); guitar.rotation.z = .25;
+sph(.32, P.coral, guitar, 0, -.25, 0).scale.z = .35; sph(.24, P.coral, guitar, 0, .12, 0).scale.z = .35; rb(.09, .9, .06, P.trim, guitar, 0, .7, .03, .03);
+const tv = rb(.8, .55, .3, P.dark, I1, 1.3, 1.95, -2.15); rb(.66, .42, .05, P.screen, tv, 0, 0, .15, .03);
+for (let i = 0; i < 3; i++) tor(.1, .035, P.gold, I1, 1.4 + i * .32, 1.12, -2.1, "metal").rotation.x = -.3;
+const counter = G(I1, .4, 0, -.2);
+rb(3.4, 1.05, .9, P.mint, counter, 0, .525, 0); rb(3.55, .1, 1.0, P.wall, counter, 0, 1.1, 0, .05);
+rb(1.2, .32, .7, P.glass, counter, 1.0, 1.32, 0, .04, "glass");
+const reg = G(counter, -1.2, 1.15, -.1); rb(.5, .3, .4, P.dark, reg, 0, .15, 0); rb(.42, .2, .06, P.screen, reg, 0, .38, -.12, .02);
+const keeper = person(I1, { body: P.blue, x: .3, z: -1.25 });
+const cust = person(I1, { body: P.pink, hair: P.hair2, x: -.7, z: 1.4, ry: Math.PI, face: false });
+rb(2.4, .03, 1.2, P.rug, I1, -.7, .015, 1.5, .01);
+const pl1 = plant(I1, 2.6, 1.6);
+// the chain
+const chain = G(I1);
+for (let i = 0; i < 18; i++) { const a = i / 17 * Math.PI; const l = tor(.07, .022, P.gold, chain, Math.cos(a) * .45, 0, Math.sin(a) * .25 - .1, "metal"); l.rotation.set(Math.PI / 2, i % 2 ? Math.PI / 2 : 0, a); l.scale.set(1.25, 1, 1); }
+const cash = bills(I1, 6, { x: -1.0, y: 1.18, z: .1 });
+const pWorth = pill(I1, { text: "$400", tag: "IT'S WORTH", bg: "#fff", fg: P.ink, w: 1.7, x: -1.3, y: 2.0, z: .3 });
+const pGet = pill(I1, { text: "$0", tag: "YOU GET", w: 2.0, x: 1.3, y: 2.15, z: .5 });
+const clock = ringClock(I1, { x: -2.96, y: 1.75, z: -.6, ry: Math.PI / 2 });
+const coins1 = orbitCoins(I1);
+
+// ---------- island 2: the shelf (forfeit + resale) ----------
+const I2 = G(scene);
+island(I2, 6.4, 5.2, { top: "#F5E6CF" }); walls(I2);
+textPlane(2.2, .53, { text: "FOR SALE", bg: P.ink, fg: "#fff", radius: 40 }, I2, -.1, 2.3, -2.36);
+for (const y of [.8, 1.5]) rb(4.4, .1, .6, P.wood, I2, .3, y, -2.0);
+const shelfChain = G(I2, .3, 1.62, -1.9);
+for (let i = 0; i < 18; i++) { const a = i / 17 * Math.PI; const l = tor(.07, .022, P.gold, shelfChain, Math.cos(a) * .45, 0, Math.sin(a) * .25 - .1, "metal"); l.rotation.set(Math.PI / 2, i % 2 ? Math.PI / 2 : 0, a); }
+rb(.6, .4, .4, P.sky, I2, -1.3, 1.07, -2.0); rb(.5, .55, .4, P.pink, I2, 1.6, 1.15, -2.0); cyl(.18, .18, .5, P.yellow, I2, -1.4, 1.82, -2.0);
+const buyer = person(I2, { body: P.yellow, hair: P.hair, x: -.9, z: .9, ry: Math.PI * .85 });
+const keeper2 = person(I2, { body: P.blue, x: 1.4, z: -.4, ry: -.4 });
+const pSell = pill(I2, { text: "$0", tag: "SOLD FOR", bg: P.orange, w: 2.0, x: .4, y: 2.25, z: 0 });
+const flow = coinFlow(I2, [-.9, 1.6, .9], [1.4, 1.7, -.4], { n: 6 });
+const pl2 = plant(I2, -2.5, 1.7);
+const coins2 = orbitCoins(I2);
+
+// camera keys (time = when the framing is reached)
+const cams = [
+  { t: 0, target: [0, 1.5, 0], az: .62, size: 12.5, offsetY: .06 },
+  { t: T.bring + .4, target: [-.3, 1.4, .3], az: .55, size: 10.5, offsetY: .08 },
+  { t: T.hand + .5, target: [.3, 1.5, .2], az: .75, size: 10.2, offsetY: .1 },
+  { t: T.days + .4, target: [-.8, 1.6, -.3], az: .95, size: 10.8, offsetY: .08 },
+  { t: T.plus + .6, target: [0, 1.0, 0], az: .8, size: 13.5, offsetY: -.08 },
+  { t: T.swap + 1.1, target: [0, 1.5, 0], az: .6, size: 12, offsetY: .06, move: 1.1 },
+  { t: T.sell + .6, target: [.3, 1.6, -.3], az: .7, size: 10.4, offsetY: .08 },
+  { t: T.comment + .6, target: [0, 1.2, 0], az: .72, size: 15, offsetY: .38 },
+];
+
+await start(DURATION, t => {
+  const vt = t - VO;
+  // island 1
+  islandMotion(I1, t, 0, T.swap + .7);
+  const kc = ease(prog(t, T.bring + .2, 1.0));
+  chain.position.set(lerp(-.55, -.15, kc), lerp(1.45, 1.2, kc) + Math.sin(kc * Math.PI) * .35, lerp(1.0, -.15, kc)); chain.rotation.y = lerp(-.8, .2, kc) + Math.sin(t * 2) * .03;
+  chain.visible = t < T.swap + .2;
+  keeper.update(t, { look: t > T.hand ? -.3 : 0, nod: t > T.days && t < T.days + .8 ? 1 : 0 });
+  cust.update(t, { reach: 1 - kc * .8 });
+  pl1.update(t); coins1.update(t); cash.update(t, T.hand + .2, T.swap);
+  pWorth.update(t, T.bring + .5, T.swap); pGet.update(t, T.hand, T.swap);
+  pGet.set("$" + Math.round(120 * outCubic(prog(t, T.hand + .2, 1.4))));
+  clock.update(t, T.days - .1, 1.6, T.swap);
+  // island 2
+  islandMotion(I2, t, T.swap + .45);
+  const ks = back(prog(t, T.keep, .5)); shelfChain.scale.setScalar(Math.max(.001, ks)); shelfChain.visible = t > T.keep;
+  buyer.update(t, { wave: t > T.sell && t < T.sell + 1.2 ? 1 : 0, look: .3 }); keeper2.update(t, {});
+  pSell.update(t, T.sell, T.comment); pSell.set("$" + Math.round(350 * outCubic(prog(t, T.sell + .2, 1.2))));
+  flow.update(t, T.sell + .3, T.comment + 1); pl2.update(t); coins2.update(t);
+  // text
+  const mathsOn = t >= T.plus && t < T.swap;
+  ui.captions(vt, t > T.comment + .1);
+  ui.showMaths(t, T.plus + .1, T.swap, [["$120", T.plus + .1], ["+ 25%", T.plus + .5], ["=", T.plus + .9], ["", T.plus + 1.0, ["$", 150, "", .8]]], "PER MONTH, IF YOU COME BACK");
+  ui.showEnd(t, T.comment + .1, "claw machines");
+  ui.seriesEl.style.opacity = t < T.comment ? 1 : 0;
+  stage.view(cameraAt(t, cams));
+  stage.render();
+}, { voStart: VO });
+</script>
+</body></html>

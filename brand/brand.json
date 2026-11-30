@@ -1,0 +1,22 @@
+{
+  "name": "Acme Studio",
+  "handle": "@acmestudio_demo",
+  "site_url": "https://example.com",
+  "series": "Field Note",
+  "cta_keyword": "GUIDE",
+  "niche": "practical AI workflows for one-person businesses",
+  "audience": "freelancers, solo founders and small local businesses who are busy and not technical",
+  "voice": "plain, friendly, specific; short sentences; no hype, no invented numbers or testimonials",
+  "hashtags": ["#aitools", "#smallbusiness", "#automation", "#claudeai", "#productivity"],
+  "colors": {
+    "paper": "#F4F1EA",
+    "ink": "#121212",
+    "accent": "#FF7A45",
+    "muted": "#6B675E",
+    "card": "#FFFFFF"
+  },
+  "fonts": {
+    "display": "Bricolage Grotesque",
+    "mono": "JetBrains Mono"
+  }
+}
